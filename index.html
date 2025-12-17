@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>포스웰 안전플랫폼</title>
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 지도 팝업 폰트 크기 확대 */
+        .leaflet-popup-content-wrapper { border-radius: 15px; font-family: 'Do Hyeon', sans-serif; text-align: center; }
+        .leaflet-popup-content b { color: #1E40AF; font-size: 20px; display: block; margin-bottom: 8px; }
+        .custom-map-btn { background: #1E40AF; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 15px; margin-top: 5px; }
+        .custom-map-btn:hover { background: #1e3a8a; }
+    </style>
+</head>
+<body>
+    <div id="splash-screen">
+        <div id="splash-text-container">
+            <span class="letter-p">P</span><span id="text-slide">OSWEL 안전플랫폼</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <div class="logo-wrapper" onclick="goHome()">
+                <div class="header-logo-p">P</div>
+                <div class="logo-text">포스웰 안전플랫폼</div>
+            </div>
+            <nav class="top-menu">
+                <button onclick="goToPage('management-page')">경영진 의지</button>
+                <button onclick="goToPage('notice-page')">공지사항</button> 
+                <button onclick="goToPage('laws-page')">법령/지침</button>
+                <button onclick="goToPage('edu-page')">안전교육</button>
+                <button class="chime-btn" onclick="openChimeModal()">🔔 안전 소통 창구</button>
+            </nav>
+        </header>
+
+        <main id="main-page">
+            <div class="hero-section">
+                <br>
+                <h1>POSWEL <span class="gold-text">SAFETY</span> PLATFORM</h1>
+                <p style="color:#6B7280; font-size:18px;">안전하고 행복한 일터, 우리가 함께 만듭니다</p>
+            </div>
+
+            <div class="search-wrapper">
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" id="main-search-input" placeholder="안전 규정, 매뉴얼, 지침을 검색하세요...">
+                        <button id="search-btn">🔍</button>
+                    </div>
+                </div>
+                <div class="popular-search-box">
+                    <div class="pop-title">🔥 인기 검색어</div>
+                    <ul id="popular-list"></ul>
+                </div>
+            </div>
+
+            <div id="ai-response-area" class="hidden">
+                <div class="panel" style="border: 2px solid var(--accent); margin-bottom:30px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <h4 style="color:var(--accent)">💡 AI 에이전트 답변</h4>
+                        <button onclick="closeResponse()">✖</button>
+                    </div>
+                    <div id="response-text"></div>
+                </div>
+            </div>
+
+            <div class="section-title">주요 업무 대시보드</div>
+            <div class="card-grid">
+                <div class="card" onclick="goToGeneralDashboard('경영층')">
+                    <span class="icon">🤵</span>
+                    <h3>경영층</h3>
+                    <p class="role-desc">안전보건 경영방침 수립 및 투자 확대<br>중대재해 예방을 위한 강력한 리더십 발휘<br>전사 안전문화 정착 및 책임 경영 주도</p>
+                    <button class="card-btn">접속하기</button>
+                </div>
+                <div class="card" onclick="openBusinessModal()">
+                    <span class="icon">💼</span>
+                    <h3>사업그룹</h3>
+                    <p class="role-desc">사업별 안전 목표 설정 및 성과 모니터링<br>잠재 위험요인 발굴 및 선제적 개선 지원<br>현장 맞춤형 리스크 대응 체계 구축</p>
+                    <button class="card-btn">접속하기</button>
+                </div>
+                <div class="card" onclick="openSafetyCenter()">
+                    <span class="icon">🏢</span>
+                    <h3>안전보건센터</h3>
+                    <p class="role-desc">전사 안전보건 표준 및 규정 제·개정<br>법규 준수 모니터링 및 전문 기술 지원<br>안전보건 통합 시스템 운영 및 고도화</p>
+                    <button class="card-btn">접속하기</button>
+                </div>
+                <div class="card" onclick="goToMapPage()">
+                    <span class="icon">🏭</span>
+                    <h3>사업장</h3>
+                    <p class="role-desc">현장 안전 수칙 준수 및 위험성 평가 이행<br>작업 전 TBM을 통한 위험 공유 및 소통<br>불안전한 상태 즉시 신고 및 개선 조치</p>
+                    <button class="card-btn">접속하기</button>
+                </div>
+            </div>
+
+            <div class="section-title">Safety Letter</div>
+            <div class="safety-letter-section">
+                <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=400&auto=format&fit=crop" alt="건설현장 안전" class="letter-img">
+                <div>
+                    <h3 style="color:var(--primary); margin-bottom:10px;">📢 이달의 안전 포커스: 동절기 화재 예방</h3>
+                    <p style="color:#555; font-size:14px; line-height:1.6;">
+                        건조한 날씨가 지속됨에 따라 현장 내 화재 위험이 높아지고 있습니다. 
+                        난방기구 사용 시 주변 가연물을 제거하고, 소화기 비치 상태를 반드시 점검해 주십시오. 
+                    </p>
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top: 40px;">Today's Health Tip</div>
+            <div class="health-tip-section">
+                <span class="health-icon">🧘</span>
+                <div>
+                    <h3 style="color:#16a34a; margin-bottom:5px;">거북목 증후군 예방하기</h3>
+                    <p style="color:#666; font-size:14px;">
+                        장시간 모니터 작업 시 50분마다 10분씩 스트레칭을 해주세요. 
+                        턱을 뒤로 당기고 양팔을 벌려 가슴을 펴주는 동작이 도움이 됩니다. 
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <div id="business-modal" class="modal-overlay hidden">
+            <div class="business-popup">
+                <button class="close-popup-btn" onclick="closeBusinessModal()">✖</button>
+                <h2 style="color:white; margin-bottom:30px; text-shadow:0 2px 4px rgba(0,0,0,0.5);">사업그룹을 선택하세요</h2>
+                <div class="business-card-container">
+                    <div class="biz-card" style="--i:1;" onclick="goToGeneralDashboard('포항 CS사업그룹')"><div class="biz-icon">🏗️</div><h3>포항 CS</h3><p>사업그룹</p></div>
+                    <div class="biz-card" style="--i:2;" onclick="goToGeneralDashboard('포항 FS사업그룹')"><div class="biz-icon">🔩</div><h3>포항 FS</h3><p>사업그룹</p></div>
+                    <div class="biz-card" style="--i:3;" onclick="goToGeneralDashboard('광양 CS사업그룹')"><div class="biz-icon">🏭</div><h3>광양 CS</h3><p>사업그룹</p></div>
+                    <div class="biz-card" style="--i:4;" onclick="goToGeneralDashboard('광양 FS사업그룹')"><div class="biz-icon">🛠️</div><h3>광양 FS</h3><p>사업그룹</p></div>
+                </div>
+            </div>
+        </div>
+
+        <main id="map-page" class="hidden">
+            <div class="sub-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button class="sensible-back-btn" onclick="goHome()">❮</button>
+                    <h2 style="font-size:28px;">📍 사업장 현황 (위성 지도)</h2>
+                </div>
+                <div>
+                    <button class="back-btn" onclick="resetMap()" style="background:#eee; font-size:14px; padding:5px 15px; margin-right:5px;">🔄 전체 지도</button>
+                </div>
+            </div>
+            <div class="map-quick-menu">
+                <div class="quick-label">포항 바로가기 👉</div>
+                <div class="quick-buttons" id="pohang-quick-buttons"></div>
+            </div>
+            <div class="map-container" id="map-container"></div>
+        </main>
+
+        <main id="general-dashboard-page" class="hidden">
+            <div class="sub-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button class="sensible-back-btn" onclick="goHome()">❮</button>
+                    <h2 id="general-dash-title">대시보드</h2>
+                </div>
+            </div>
+            <div class="control-bar">
+                <button class="ctrl-btn btn-left" onclick="toggleGeneralSection('org')">🏢 조직도 펼치기</button>
+                <button class="ctrl-btn btn-right" onclick="toggleGeneralSection('accident')">🚨 사고현황</button>
+            </div>
+            <div id="general-expanded-panel" class="expand-panel hidden">
+                <div id="general-content-org" class="hidden"><div style="text-align:center;"><h3>조직도 예시</h3><p>(전사 조직도 이미지)</p></div></div>
+                <div id="general-content-accident" class="hidden">
+                    <h3 style="margin-bottom:15px;">🚨 최근 재해 현황</h3>
+                    <table class="accident-table"><thead><tr><th>재해자</th><th>사업장명</th><th>사번</th><th>재해종류</th><th>요양기간</th></tr></thead><tbody id="general-accident-tbody"></tbody></table>
+                    <div class="chart-wrapper"><div class="chart-title">📊 최근 5년간 사고 추이</div><div class="bar-chart" id="general-bar-chart-area"></div></div>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <div class="col-task panel">
+                    <h3 style="margin-bottom:15px;">📌 업무 현황</h3>
+                    <div class="tab-container"><button class="tab-btn completed" onclick="switchTaskTab('completed', 'general')">완료 업무</button><button class="tab-btn progress" onclick="switchTaskTab('progress', 'general')">진행 업무</button><button class="tab-btn scheduled" onclick="switchTaskTab('scheduled', 'general')">예정 업무</button></div>
+                    <div id="general-task-list-container"></div>
+                </div>
+                <div class="col-cal panel" style="flex: 1.5;"> 
+                    <div class="calendar-header"><button onclick="changeMonth(-1, 'general')">◀</button><span id="general-cal-month-title">2025. 12</span><button onclick="changeMonth(1, 'general')">▶</button></div>
+                    <div class="calendar-grid" id="general-calendar-body"></div>
+                </div>
+            </div>
+        </main>
+
+        <main id="site-dashboard-page" class="hidden">
+            <div class="layout-container">
+                <aside class="left-sidebar">
+                    <div class="sidebar-header"><h3>🏭 사업장 업무</h3></div>
+                    <ul class="sidebar-menu">
+                        <li onclick="openDocViewer('위험성평가')">위험성평가</li>
+                        <li onclick="openDocViewer('작업절차서')">작업절차서</li>
+                        <li onclick="openDocViewer('TBM')">TBM</li>
+                        <li onclick="openDocViewer('정기안전보건교육')">정기안전보건교육</li>
+                        <li onclick="openDocViewer('관리감독자 교육')">관리감독자 교육</li>
+                    </ul>
+                    <button class="sidebar-back-btn" onclick="goToMapPage()">⬅️ 지도로 복귀</button>
+                </aside>
+
+                <section class="right-content">
+                    <div class="sub-header"><h2 id="site-dash-title">사업장 대시보드</h2></div>
+                    <div class="control-bar">
+                        <button class="ctrl-btn btn-left" onclick="toggleSiteSection('org')">🏢 조직도 펼치기</button>
+                        <button class="ctrl-btn btn-right" onclick="toggleSiteSection('accident')">🚨 사고현황</button>
+                    </div>
+                    <div id="site-expanded-panel" class="expand-panel hidden">
+                        <div id="site-content-org" class="hidden"><div style="text-align:center;"><h3>현장 조직도</h3></div></div>
+                        <div id="site-content-accident" class="hidden">
+                            <h3 style="margin-bottom:15px;">🚨 현장 재해 현황</h3>
+                            <table class="accident-table"><thead><tr><th>재해자</th><th>내용</th><th>발생일</th></tr></thead><tbody id="site-accident-tbody"></tbody></table>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        <div class="col-task panel">
+                            <h3 style="margin-bottom:15px;">📌 현장 업무 현황</h3>
+                            <div class="tab-container"><button class="tab-btn completed" onclick="switchTaskTab('completed', 'site')">완료</button><button class="tab-btn progress" onclick="switchTaskTab('progress', 'site')">진행</button><button class="tab-btn scheduled" onclick="switchTaskTab('scheduled', 'site')">예정</button></div>
+                            <div id="site-task-list-container"></div>
+                        </div>
+                        <div class="col-cal panel" style="flex: 1.5;"> 
+                            <div class="calendar-header"><button onclick="changeMonth(-1, 'site')">◀</button><span id="site-cal-month-title">2025. 12</span><button onclick="changeMonth(1, 'site')">▶</button></div>
+                            <div class="calendar-grid" id="site-calendar-body"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <main id="center-page" class="hidden">
+            <div class="layout-container">
+                <aside class="left-sidebar">
+                    <div class="sidebar-header"><h3>🏢 안전보건센터</h3></div>
+                    <ul class="sidebar-menu" id="center-main-menu">
+                        <li onclick="openCenterModal('안전문서')">📑 안전문서</li>
+                        <li onclick="openCenterModal('교육')">🎓 교육</li>
+                        <li onclick="openCenterModal('점검')">✅ 점검</li>
+                        <li onclick="openCenterModal('협의체')">🤝 협의체</li>
+                        <li onclick="openCenterModal('내부자료')">📂 내부자료</li>
+                        <li onclick="openCenterModal('대외기관')">🏛️ 대외기관</li>
+                    </ul>
+                    <button class="sidebar-back-btn" onclick="goHome()">⬅️ 메인으로</button>
+                </aside>
+
+                <section class="right-content">
+                    <div class="sub-header">
+                        <h2>안전보건센터 대시보드</h2>
+                    </div>
+                    
+                    <div class="panel" style="margin-bottom:20px; padding:20px;">
+                        <h3 style="color:var(--primary); margin-bottom:20px;">📊 전사 안전 KPI</h3>
+                        <div style="display:flex; justify-content:space-around; text-align:center;">
+                            <div><div style="font-size:36px; font-weight:bold; color:#10B981;">Zero</div><div style="color:#666; font-size:16px;">중대재해</div></div>
+                            <div><div style="font-size:36px; font-weight:bold; color:#3B82F6;">98%</div><div style="color:#666; font-size:16px;">교육 이수율</div></div>
+                            <div><div style="font-size:36px; font-weight:bold; color:#F59E0B;">12건</div><div style="color:#666; font-size:16px;">아차사고 발굴</div></div>
+                            <div><div style="font-size:36px; font-weight:bold; color:#EF4444;">3건</div><div style="color:#666; font-size:16px;">불안전 행동</div></div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="col-task panel">
+                            <h3 style="margin-bottom:15px;">📌 센터 업무 현황</h3>
+                            <div class="tab-container"><button class="tab-btn completed" onclick="switchTaskTab('completed', 'center')">완료</button><button class="tab-btn progress" onclick="switchTaskTab('progress', 'center')">진행</button><button class="tab-btn scheduled" onclick="switchTaskTab('scheduled', 'center')">예정</button></div>
+                            <div id="center-task-list-container"></div>
+                        </div>
+                        <div class="col-cal panel" style="flex: 1.5;"> 
+                            <div class="calendar-header"><button onclick="changeMonth(-1, 'center')">◀</button><span id="center-cal-month-title">2025. 12</span><button onclick="changeMonth(1, 'center')">▶</button></div>
+                            <div class="calendar-grid" id="center-calendar-body"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <div id="center-modal" class="modal-overlay hidden">
+            <div class="business-popup" style="background:white; color:#333; height:auto; padding:30px; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+                <div style="width:100%; display:flex; justify-content:space-between; margin-bottom:20px;">
+                    <h2 id="center-modal-title" style="color:var(--primary);">업무 메뉴</h2>
+                    <button onclick="closeCenterModal()" style="font-size:24px; background:none; border:none; cursor:pointer;">✖</button>
+                </div>
+                <div id="center-modal-grid" class="sub-menu-grid" style="width:100%;">
+                    </div>
+            </div>
+        </div>
+
+        <div id="doc-viewer-modal" class="modal-overlay hidden">
+            <div class="modal-box" style="width:700px; height:500px; display:flex; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                    <h3 id="doc-title">문서 뷰어</h3>
+                    <button onclick="closeDocViewer()" style="font-size:20px;">✖</button>
+                </div>
+                <div style="flex:1; background:#f9fafb; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#888; flex-direction:column; gap:10px;">
+                    <span style="font-size:50px;">📄</span>
+                    <p>해당 문서의 뷰어/편집기 화면입니다.</p>
+                    <div style="display:flex; gap:10px;">
+                        <button class="save-btn">열기</button>
+                        <button class="save-btn" style="background:#10B981;">저장</button>
+                        <button class="save-btn" style="background:#6B7280;">첨부</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main id="management-page" class="hidden">
+            <div class="sub-header"><div style="display:flex; align-items:center; gap:10px;"><button class="sensible-back-btn" onclick="goHome()">❮</button><h2>경영진 의지</h2></div></div>
+            <div class="panel" style="text-align:center; padding: 40px;"><h2 style="font-size: 32px; color: #111; margin-bottom: 20px;">제 21대 포스웰 이사장 최 영</h2><hr style="width: 50px; border: 2px solid var(--primary); margin: 0 auto 30px auto;"><img src="/static/ceo_image.png" alt="경영진 의지 사진" style="max-width: 80%; border-radius: 10px;"></div>
+        </main>
+        <main id="notice-page" class="hidden">
+            <div class="sub-header"><div style="display:flex; align-items:center; gap:10px;"><button class="sensible-back-btn" onclick="goHome()">❮</button><h2>📢 공지사항</h2></div></div>
+            <div class="panel"><div class="notice-list"><div class="notice-item"><span class="notice-tag tag-info">안내</span><div class="notice-content"><h3>홈페이지 사용법 안내</h3><p>상단 메뉴바를 통해 각 대시보드로 이동할 수 있습니다.</p></div></div><div class="notice-item"><span class="notice-tag tag-event">이벤트</span><div class="notice-content"><h3>[건강 이벤트] 하루 1만보 걷기</h3><p>12월 한 달간 하루 1만보를 달성하세요!</p></div></div><div class="notice-item"><span class="notice-tag tag-quiz">퀴즈</span><div class="notice-content"><h3>12월 안전 상식 퀴즈</h3><p>밀폐공간 작업 전 반드시 측정해야 하는 것은?</p></div></div></div></div>
+        </main>
+        <main id="laws-page" class="hidden">
+            <div class="sub-header"><div style="display:flex; align-items:center; gap:10px;"><button class="sensible-back-btn" onclick="goHome()">❮</button><h2>📚 법령 및 지침</h2></div></div>
+            <div class="panel"><ul id="laws-list-container" class="simple-list"></ul></div>
+        </main>
+        <main id="edu-page" class="hidden">
+            <div class="sub-header"><div style="display:flex; align-items:center; gap:10px;"><button class="sensible-back-btn" onclick="goHome()">❮</button><h2>🎓 안전 교육 과정</h2></div></div>
+            <div class="panel"><div id="edu-list-container" class="card-grid" style="grid-template-columns: repeat(2, 1fr);"></div></div>
+        </main>
+    </div>
+
+    <div id="chime-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 style="margin-bottom:20px;">🔔 안전 소통 창구</h3>
+            <div class="form-group"><label>제목</label><input type="text" id="chime-title" placeholder="제목"></div>
+            <div class="form-group"><label>내용</label><textarea id="chime-content" class="italic-placeholder" placeholder="내용을 작성해주세요"></textarea></div>
+            <div style="text-align:right;"><button onclick="closeChimeModal()">닫기</button><button class="save-btn" onclick="submitChime()">저장</button></div>
+        </div>
+    </div>
+
+    <script src="/static/main.js"></script>
+</body>
+</html>
